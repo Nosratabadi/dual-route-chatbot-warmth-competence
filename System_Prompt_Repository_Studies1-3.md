@@ -524,9 +524,9 @@ RULES:
 
 | Study | Model (`MODEL_NAME`) | Generation parameters (temperature / top-p / top-k / max output tokens) |
 |---|---|---|
-| Study 1 | `gemini-2.5-flash-preview-09-2025` | Not manually set in the API payload; default Gemini API values applied |
-| Study 2 | `gemini-2.5-flash-preview-09-2025` | Not manually set in the API payload; default Gemini API values applied |
-| Study 3 | `gemini-3.5-flash` | Not manually set in the API payload; default Gemini API values applied |
+| Study 1 | `gemini-2.5-flash-preview-09-2025` | Not manually set in the API payload; Google's defaults applied (temperature 1.0, top-p 0.95, top-k 64) |
+| Study 2 | `gemini-2.5-flash-preview-09-2025` | Not manually set in the API payload; Google's defaults applied (temperature 1.0, top-p 0.95, top-k 64) |
+| Study 3 | `gemini-3.5-flash` | Not manually set in the API payload; Google's defaults applied (temperature 1.0, top-p 0.95, top-k 64) |
 
 No `generationConfig` object (temperature, top_p, top_k, maxOutputTokens) was present in any of the three files' `fetch()` calls to the Gemini API, confirmed directly in source.
 
