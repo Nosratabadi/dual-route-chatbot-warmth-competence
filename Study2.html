@@ -6,7 +6,6 @@
     <title>Research Study 2</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        /* --- EXACT SAME STYLING --- */
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; color: #333; line-height: 1.6; }
         .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1, h2 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
@@ -94,10 +93,6 @@
         <div class="form-group">
             <label>4. I am knowledgeable about skincare products and ingredients.</label>
             <div class="likert-scale" id="ctrl_product_knowledge"></div>
-        </div>
-        <div class="form-group">
-            <label>5. I generally trust automated systems.</label>
-            <div class="likert-scale" id="ctrl_trust"></div>
         </div>
         <div class="error-msg" id="demo-error">Please answer all questions to proceed.</div>
         <button class="btn" onclick="validateAndProceedToScenario()">Next</button>
@@ -228,7 +223,7 @@
 
 <script>
     // --- CONFIGURATION ---
-    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Do not commit real keys — set your own key locally (e.g., via a gitignored config file)
+    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Replace with your own Gemini API key
     const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
     const condition = Math.random() < 0.5 ? 'low' : 'high';
     
@@ -309,7 +304,7 @@
     window.onload = function() {
         document.getElementById('initial-greeting').innerHTML = GREETINGS[condition];
         const likerts = [
-            'ctrl_ai_literacy', 'ctrl_product_knowledge', 'ctrl_trust',
+            'ctrl_ai_literacy', 'ctrl_product_knowledge',
             'dv_warmth_1', 'dv_warmth_2', 'dv_warmth_3', 'dv_warmth_4',
             'dv_engage_1', 'dv_engage_2', 'dv_engage_3',
             'dv_risk_1', 'dv_risk_2', 'dv_risk_3',
@@ -327,11 +322,15 @@
     function validateAndProceedToScenario() {
         const age = document.getElementById('age').value;
         const gender = document.getElementById('gender').value;
-        if(!age || !gender || !document.querySelector('input[name="ctrl_ai_literacy"]:checked') || !document.querySelector('input[name="ctrl_product_knowledge"]:checked') || !document.querySelector('input[name="ctrl_trust"]:checked')) {
+        if(!age || !gender || !document.querySelector('input[name="ctrl_ai_literacy"]:checked') || !document.querySelector('input[name="ctrl_product_knowledge"]:checked')) {
             document.getElementById('demo-error').style.display = 'block';
             return;
         }
         experimentData.demographics = { age, gender };
+        experimentData.controls = {
+            ai_literacy: document.querySelector('input[name="ctrl_ai_literacy"]:checked').value,
+            product_knowledge: document.querySelector('input[name="ctrl_product_knowledge"]:checked').value
+        };
         nextStage('stage-scenario');
     }
 

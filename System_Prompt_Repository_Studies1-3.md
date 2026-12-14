@@ -6,7 +6,7 @@ This file contains the complete, verbatim system prompt text sent to the Gemini 
 
 ## Study 1 — Competence Manipulation (2 conditions)
 
-Single factor (Competence: High/Low), single product (skincare, one SKU: "DermaAI Sebum Regulator 10X," $78). Every conversational turn was generated live by the Gemini API using the relevant prompt below.
+Single factor (Competence: High/Low), single product (skincare, one SKU: "DermaAI Sebum Regulator 10X," $78). The greeting was fixed text, and every later turn was generated live by the Gemini API using the relevant prompt below.
 
 ### Condition: High Competence
 
@@ -56,7 +56,7 @@ FINAL RECOMMENDATION FORMAT:
 
 ## Study 2 — Warmth Manipulation (2 conditions)
 
-Single factor (Warmth: High/Low), single product domain (skincare, 6 SKUs). Competence is held constant at high in both conditions. Every conversational turn was generated live by the Gemini API using the relevant prompt below.
+Single factor (Warmth: High/Low), single product domain (skincare, 6 SKUs). Competence is held constant at high in both conditions. The greeting was fixed text, and every later turn was generated live by the Gemini API using the relevant prompt below.
 
 ### Condition: High Warmth
 
@@ -140,7 +140,7 @@ IMAGE URLS:
 
 **Important scope note:** in Study 3, the greeting, the branching diagnostic question, and the product recommendation are fixed, pre-written text (see Table G3) and do NOT call the system prompt below. The prompt in each of the 8 blocks is used only as a fallback, for the minority of exchanges that continue beyond that fixed three-turn structure. All eight conditions are included in full because this is the artifact that governs those conditions at the API level.
 
-**Consistency note (updated):** this fallback prompt was revised so that its warmth and competence instructions match the logic of the redesigned Table G1/G3 manipulation rather than the original Studies 1-2 style. Warmth is now a single dispositional clause (positive/personal vs. neutral/informational), first-person reference ("I") is retained on both sides, and emojis are never used. Competence no longer varies conversational tone at all; it is expressed only in the final recommendation's specification line ("detailed technical specifications" vs. "simple and general"), consistent with Table G1's "conversational turns unaffected" description.
+**Consistency note:** this fallback prompt follows the same logic as the Study 3 manipulation in Tables G1 and G3, not the Studies 1-2 style. Warmth is a single dispositional clause (positive/personal vs. neutral/informational), first-person reference ("I") is used in both conditions, and emojis are never used. Competence does not vary conversational tone; it is expressed only in the final recommendation's specification line ("detailed technical specifications" vs. "simple and general"), consistent with Table G1's "conversational turns unaffected" description.
 
 ### 1. Skincare × High Warmth × High Competence
 

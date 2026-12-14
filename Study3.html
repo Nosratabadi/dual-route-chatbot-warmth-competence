@@ -280,7 +280,7 @@
 
 <script>
     // --- CONFIGURATION ---
-    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Do not commit real keys — set your own key locally (e.g., via a gitignored config file)
+    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Replace with your own Gemini API key
     const MODEL_NAME = "gemini-3.5-flash";
 
     // --- PROLIFIC / SESSION IDENTIFIERS (from Prolific's URL parameters) ---
@@ -290,17 +290,9 @@
     const sessionId = urlParams.get('SESSION_ID') || 'not_provided';
 
     // --- DATA DESTINATION (Google Sheet via Apps Script Web App) ---
-    // Setup: 1) Create a Google Sheet with a header row matching the field names in
-    // buildFlatRecord() below. 2) In the Sheet, go to Extensions > Apps Script and add a
-    // doPost(e) function that reads JSON.parse(e.postData.contents) and appends it as a row
-    // via SpreadsheetApp. 3) Deploy > New deployment > Web app (execute as you, access:
-    // Anyone), then paste the resulting /exec URL below.
     const GOOGLE_SHEET_URL = "Google sheet address/URL here";
 
     // --- PROLIFIC COMPLETION CODE ---
-    // Set up in your Prolific study as a URL-based ("redirect") completion, not a
-    // manually-typed code - the participant never sees this value on screen; the redirect
-    // below sends it straight to Prolific so completion is recorded automatically.
     const PROLIFIC_COMPLETION_CODE = "Your Prolific completion code here";
 
     // --- BEHAVIORAL TRACKING ---
@@ -323,13 +315,6 @@
     };
 
     // --- 2x2x2 RANDOM ASSIGNMENT ---
-    // NOTE: true cross-participant stratified/blocked assignment needs a shared, always-
-    // available counter. Two different attempts at that both broke page load in real
-    // testing here (a stalled fetch hung the page, then an AbortSignal failed to serialize
-    // when the request got proxied) - reliability matters more than marginal balance
-    // improvement, so this is back to simple, synchronous, zero-network-dependency
-    // assignment: one random draw over the 8 conditions below (statistically the same as
-    // 3 independent coin flips - genuine stratification isn't possible without a server).
     const CONDITIONS = [
         { productType: 'laptop',   competenceLevel: 'low',  warmthLevel: 'high' },
         { productType: 'skincare', competenceLevel: 'high', warmthLevel: 'low'  },
@@ -387,7 +372,7 @@
         `
     };
 
-    // --- GREETINGS (warmth-only; competence is confined to the recommendation stage - see Methods note) ---
+    // --- GREETINGS (vary by warmth only) ---
     const GREETINGS = {
         skincare: {
             high: "Hi there, and welcome to DermaAI! I'm happy to help you find what you need. To start, could you tell me your <strong>skin type</strong> — dry, or oily?",
@@ -399,7 +384,7 @@
         }
     };
 
-    // --- Q2 (BRANCH QUESTION) — warmth-only, hardcoded the same way as GREETINGS ---
+    // --- BRANCH QUESTION (varies by warmth only) ---
     const Q2_MESSAGES = {
         skincare: {
             dry:  { high: "Great! Is your skin sensitive, or are you looking for anti-aging benefits?",
@@ -415,13 +400,13 @@
         }
     };
 
-    // --- RECOMMENDATION LEAD-IN — warmth-only, hardcoded the same way as GREETINGS ---
+    // --- RECOMMENDATION LEAD-IN (varies by warmth only) ---
     const REC_LEAD = {
         high: "I'm glad I could help today — here's what I'd recommend:",
         low: "I've matched this to the criteria provided — here's the recommended product:"
     };
 
-    // --- BRANCH/SKU CLASSIFIERS (keyword-based; no Gemini call, so display wording can never drift) ---
+    // --- KEYWORD RULES FOR BRANCH AND PRODUCT ---
     function classifyQ1(text, pType) {
         const t = text.toLowerCase();
         return pType === 'skincare'
@@ -606,7 +591,7 @@ RULES:
         ];
         likerts.forEach(id => generateLikertOptions(id, id));
 
-        // New items (Study 3 replication additions) - same 7-point scale as everything else
+        // Additional Study 3 items (7-point scales)
         ['dv_effort_1', 'dv_effort_2', 'dv_effort_3', 'dv_human_1', 'dv_human_2', 'dv_human_3',
          'dv_attention_check', 'dv_formality', 'dv_fcb_1', 'dv_fcb_2', 'dv_fcb_3', 'dv_fcb_4']
             .forEach(id => generateLikertOptions(id, id));
@@ -766,11 +751,6 @@ RULES:
         };
     }
 
-    // Fire-and-forget: does not block the participant from reaching the debrief screen.
-    // mode:'no-cors' is required for Apps Script Web Apps and means we can't read the
-    // response, so a script-side failure won't be visible here - only a network-level
-    // failure will log below. There is no on-screen backup of the data anymore (removed
-    // per request), so the Sheet is the only place this data ends up if this succeeds.
     function submitToGoogleSheet(record) {
         fetch(GOOGLE_SHEET_URL, {
             method: 'POST',

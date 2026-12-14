@@ -7,7 +7,6 @@
     <!-- Import Markdown Parser for Tables/Formatting -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        /* --- EXACT SAME STYLING AS BEFORE --- */
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; color: #333; line-height: 1.6; }
         .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1, h2 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
@@ -114,10 +113,6 @@
             <label>4. I am knowledgeable about skincare products and ingredients.</label>
             <div class="likert-scale" id="ctrl_product_knowledge"></div>
         </div>
-        <div class="form-group">
-            <label>5. I generally trust automated systems.</label>
-            <div class="likert-scale" id="ctrl_trust"></div>
-        </div>
         <div class="error-msg" id="demo-error">Please answer all questions to proceed.</div>
         <button class="btn" onclick="validateAndProceedToScenario()">Next</button>
     </div>
@@ -222,18 +217,16 @@
 
 <script>
     // --- CONFIGURATION ---
-    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Do not commit real keys — set your own key locally (e.g., via a gitignored config file)
+    const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Replace with your own Gemini API key
     const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
     const condition = Math.random() < 0.5 ? 'low' : 'high';
     
-    // --- PRODUCT IMAGE (Embedded Base64 for a generic serum bottle icon) ---
-    // This ensures the image NEVER breaks.
+    // --- PRODUCT IMAGE ---
     const PRODUCT_IMAGE_SRC = "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=1887&auto=format&fit=crop";
 
     let experimentData = { condition, demographics: {}, controls: {}, chatLog: [], postSurvey: {}, timestamp: new Date().toISOString() };
 
-    // --- REVISED PROMPT LOGIC (Turn-Based) ---
-    // The prompts below strictly enforce the "Ask Simple -> Analyze Complex -> Rec" flow.
+    // --- SYSTEM PROMPTS ---
     
     const COMMON_INSTRUCTION = `
         RULES FOR INTERACTION:
@@ -267,7 +260,7 @@
     };
 
     window.onload = function() {
-        const likerts = ['ctrl_ai_literacy', 'ctrl_product_knowledge', 'ctrl_trust','dv_comp_1', 'dv_comp_2', 'dv_comp_3','dv_risk_1', 'dv_risk_2', 'dv_risk_3','dv_pi_1', 'dv_pi_2', 'dv_pi_3'];
+        const likerts = ['ctrl_ai_literacy', 'ctrl_product_knowledge','dv_comp_1', 'dv_comp_2', 'dv_comp_3','dv_risk_1', 'dv_risk_2', 'dv_risk_3','dv_pi_1', 'dv_pi_2', 'dv_pi_3'];
         likerts.forEach(id => generateLikertOptions(id, id));
     };
 
@@ -280,11 +273,15 @@
     function validateAndProceedToScenario() {
         const age = document.getElementById('age').value;
         const gender = document.getElementById('gender').value;
-        if(!age || !gender || !document.querySelector('input[name="ctrl_ai_literacy"]:checked') || !document.querySelector('input[name="ctrl_product_knowledge"]:checked') || !document.querySelector('input[name="ctrl_trust"]:checked')) {
+        if(!age || !gender || !document.querySelector('input[name="ctrl_ai_literacy"]:checked') || !document.querySelector('input[name="ctrl_product_knowledge"]:checked')) {
             document.getElementById('demo-error').style.display = 'block';
             return;
         }
         experimentData.demographics = { age, gender };
+        experimentData.controls = {
+            ai_literacy: document.querySelector('input[name="ctrl_ai_literacy"]:checked').value,
+            product_knowledge: document.querySelector('input[name="ctrl_product_knowledge"]:checked').value
+        };
         nextStage('stage-scenario');
     }
 
